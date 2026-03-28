@@ -1,42 +1,37 @@
-# 🏭 Tagen Foods B2B Portal: Zero-Cost Cloud Architecture
+# 🏭 Tagen Foods B2B Portal: Decoupled Edge Architecture
 
-> **Architecture & Development by:** Kolog Magdy
-> **Domain:** B2B / Food Manufacturing Export
+**Architecture & Engineering by:** Kelog Magdy Morris  
+**Domain:** B2B / Food Manufacturing & Export  
 
-## 📌 Executive Summary
-A high-performance, fully decoupled B2B web portal engineered for "Tagen Foods" (a frozen Egyptian food brand). The primary business objective was to replace legacy, slow, and expensive monolithic systems with a modern **Headless Architecture**. This approach guarantees sub-second load times globally, robust security, and a **Zero-Cost monthly infrastructure** while maintaining a premium B2B user experience.
+## 📌 Architectural Overview
+A high-performance, fully decoupled Headless B2B web portal engineered for "Tagen Foods". The primary architectural objective was to deprecate legacy monolithic infrastructure in favor of a modern Serverless/Edge stack. This approach guarantees sub-second global resolution for international importers, zero-downtime deployments, and highly optimized OPEX (Operational Expenditure).
 
----
+## 🏗️ Core Infrastructure & Tech Stack
 
-## 🏗️ System Architecture & Tech Stack
+* **Frontend (Edge Compute):** `Next.js (App Router)` 
+  * Leveraged for aggressive Static Site Generation (SSG) and localized caching at the Edge to ensure maximum SEO indexing for B2B export keywords.
+* **Headless Data Lake:** `Sanity.io` 
+  * A decoupled content repository allowing the commercial team to manage the global product catalog with zero developer intervention.
+* **Transactional Email & Routing:** `Resend` 
+  * Integrated for reliable B2B lead generation via secure sub-domain routing, fully authenticated with custom SPF, DKIM, and DMARC records.
 
-The infrastructure is strategically divided to ensure maximum scalability and independent deployment cycles:
+## ⚙️ Key Architectural Decisions & Problem Solving
 
-* **Frontend Framework:** `Next.js` (React) - Utilized for Server-Side Rendering (SSR) and Static Site Generation (SSG) to achieve maximum SEO visibility for B2B keywords.
-* **Headless CMS (Database):** `Sanity.io` - A real-time, decoupled content lake. It provides the client with a custom, intuitive studio to manage product catalogs and WhatsApp routing without developer intervention.
-* **Edge Deployment:** `Vercel` - The frontend is deployed on Vercel's global Edge Network, ensuring ultra-low latency for international importers accessing the portal.
-* **DNS & Security:** `Cloudflare` - Utilized strictly for fast DNS resolution (Proxy bypassed to prevent double-proxying with Vercel) and integrating **Cloudflare Turnstile** for invisible, frictionless spam protection on B2B lead-generation forms.
+### 1. On-Demand Cache Revalidation (ISR)
+Instead of relying on time-based caching which wastes bandwidth or serves stale data, a custom **Webhook API Route** was engineered. When the commercial team publishes a catalog update in Sanity, a secure payload triggers Vercel to invalidate and rebuild only the affected Edge cache paths in real-time (Sub-second sync).
 
----
+### 2. Complex DNS Routing & Legacy Mail Preservation
+The network layer (`Cloudflare`) was surgically configured to handle traffic routing without disrupting the client's existing business operations:
+* **Proxy Bypassing:** Cloudflare's proxy (Orange Cloud) was explicitly bypassed (`DNS Only`) for the root domain and `www` to allow Vercel to natively handle SSL/TLS handshakes, preventing round-robin IP conflicts.
+* **Mail Server Protection:** Legacy MX, TXT, and CNAME records tied to the client's shared hosting were preserved and isolated from the HTTP traffic layer to guarantee zero downtime for corporate email operations (`info@tagenfoods.com`).
 
-## ⚙️ Key Engineering Decisions
+### 3. CI/CD Pipeline & Deployment Hooks Strategy
+To maintain a strict separation of concerns and bypass unauthorized trigger limits, an automated CI/CD pipeline was established using **Vercel Deploy Hooks**. Commits pushed to the client-owned GitHub repository automatically trigger secure, headless deployments on Vercel, bypassing the need for shared team seats while maintaining strict version control.
 
-### 1. The "Zero-Cost" Baseline
-By leveraging the generous free tiers of Vercel (Hobby/Pro scaling) and Sanity, the operational cost (OPEX) for hosting and database management was reduced to **$0/month** for the initial B2B traffic volume, transferring full digital asset ownership to the client without recurring technical debt.
+### 4. Frictionless B2B Lead Verification
+Traditional CAPTCHAs were rejected due to high drop-off rates among B2B importers. `Cloudflare Turnstile` was implemented to provide invisible, JavaScript-challenge-based spam protection, significantly increasing lead conversion rates.
 
-### 2. Bypassing the CAPTCHA Friction
-B2B clients (importers/distributors) have zero tolerance for solving image puzzles. Google reCAPTCHA was rejected in favor of **Cloudflare Turnstile**, which verifies human interaction silently in the background, drastically increasing the contact form conversion rate.
-
-### 3. Decoupled Content Delivery (CORS Strategy)
-Strict CORS policies were implemented at the database level (Sanity). API payloads are strictly whitelisted to the official production domains, preventing unauthorized data scraping of the factory's product catalog.
-
----
-
-## 🛡️ Handover Protocol (Security First)
-This project was delivered using a "White-Glove Handover" protocol. 
-1.  A dedicated IT Master Email was established for the client.
-2.  All repositories, databases, and hosting environments were transferred to the client's direct ownership.
-3.  Full independent SLA boundaries were defined to separate development environments from commercial production environments.
-
----
-*Note: This repository is a public architectural overview. The actual source code is housed in a private, client-owned repository to protect commercial intellectual property.*
+## 🛡️ White-Glove Handover & Security Protocol
+* Complete digital asset transfer (Repositories, DNS, CMS, Hosting) to isolated client-owned environments.
+* Strict CORS policies enforced at the database level to prevent unauthorized scraping of B2B catalog payloads.
+* *Note: This repository serves as a public architectural summary. The proprietary source code resides in a secured, private repository owned by the client.*
